@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ QUANTUM V8.5: ULTIMATE SYNC ⚡</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --cyan: #00f3ff;
+            --magenta: #ff00ea;
+            --dark-bg: #030613;
+            --glass: rgba(0, 243, 255, 0.05);
+            --border-glow: 0 0 15px rgba(0, 243, 255, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
+
+        body {
+            background-color: var(--dark-bg); color: #fff;
+            font-family: 'Rajdhani', sans-serif; overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        #physics-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.6; }
+        .scanline { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.2) 50%); background-size: 100% 4px; z-index: -1; pointer-events: none; }
+
+        /* Login Overlay Refined */
+        #login-overlay {
+            position: fixed; inset: 0; background: radial-gradient(circle, #0a1025 0%, #030613 100%); z-index: 100;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        .login-box {
+            background: rgba(3, 6, 19, 0.9); 
+            border-left: 5px solid var(--cyan);
+            border-right: 5px solid var(--magenta);
+            padding: 60px 40px;
+            border-radius: 4px; 
+            box-shadow: 0 0 40px rgba(0, 243, 255, 0.1);
+            text-align: center;
+            backdrop-filter: blur(20px);
+            position: relative;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .login-box::before {
+            content: "SECURE ACCESS";
+            position: absolute; top: 10px; left: 15px;
+            font-family: 'Orbitron'; font-size: 0.6rem; color: var(--cyan); letter-spacing: 2px;
+        }
+
+        /* Header Refined */
+        .container { max-width: 950px; margin: 40px auto; padding: 20px; z-index: 10; display: none; }
+
+        header {
+            text-align: center; margin-bottom: 40px; 
+            border-left: 5px solid var(--cyan);
+            border-right: 5px solid var(--magenta);
+            padding: 40px;
+            background: rgba(3, 6, 19, 0.85); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: ""; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 2px; background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            animation: scan-line 3s infinite linear;
+        }
+
+        @keyframes scan-line {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        h1 { 
+            font-family: 'Orbitron', sans-serif; 
+            font-size: 2.8rem; 
+            color: var(--cyan); 
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        /* Cards & Inputs */
+        .quest-card {
+            background: rgba(3, 6, 19, 0.85); border-left: 5px solid var(--cyan); border-right: 5px solid var(--magenta);
+            padding: 25px; border-radius: 4px; margin-bottom: 20px; backdrop-filter: blur(10px);
+            position: relative; overflow: hidden; transition: 0.3s;
+        }
+        .quest-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0, 243, 255, 0.2); }
+
+        input.cyber-input {
+            background: rgba(0, 243, 255, 0.05); border: 1px solid rgba(0, 243, 255, 0.3);
+            color: var(--cyan); font-family: 'Orbitron', sans-serif; padding: 12px 15px;
+            width: 100%; max-width: 320px; text-align: center; outline: none; transition: 0.3s;
+            margin: 10px 0; border-radius: 0;
+        }
+        input.cyber-input:focus { border-color: var(--magenta); box-shadow: 0 0 15px var(--magenta); background: rgba(255, 0, 234, 0.05); }
+
+        /* Buttons */
+        .btn-core {
+            padding: 18px 30px; background: transparent; 
+            border-left: 3px solid var(--cyan); border-right: 3px solid var(--magenta);
+            border-top: 1px solid rgba(0, 243, 255, 0.2); border-bottom: 1px solid rgba(255, 0, 234, 0.2);
+            color: var(--cyan); font-family: 'Orbitron'; font-size: 1rem; cursor: pointer; 
+            transition: 0.4s; text-transform: uppercase; letter-spacing: 3px;
+            position: relative;
+        }
+        .btn-core:hover { 
+            background: var(--cyan); color: #000; 
+            box-shadow: 0 0 50px var(--cyan);
+            border-color: var(--cyan);
+        }
+
+        .ans-reveal {
+            display: none; color: #00ff00; font-family: 'Orbitron'; font-size: 0.85rem; 
+            margin-top: 12px; padding: 8px; border: 1px dashed #00ff00; background: rgba(0, 255, 0, 0.05);
+        }
+
+        .controls { display: flex; gap: 20px; margin-top: 40px; }
+
+        /* PDF Hidden Template */
+        #pdf-template {
+            position: absolute; left: -9999px; top: -9999px;
+            width: 800px; padding: 50px; background: #fff; color: #000; text-align: center;
+            border: 10px double #00f3ff; font-family: 'serif';
+        }
+
+        #audio-viz { position: fixed; bottom: 20px; right: 20px; display: flex; gap: 5px; align-items: flex-end; height: 30px; color: var(--cyan); }
+        .bar { width: 4px; background: var(--cyan); height: 5px; transition: 0.1s; }
+    </style>
+</head>
+<body>
+
+<canvas id="physics-canvas"></canvas>
+<div class="scanline"></div>
+
+<div id="login-overlay">
+    <div class="login-box">
+        <div style="margin-bottom: 30px;">
+            <i class="fas fa-shield-halved" style="font-size: 3rem; color: var(--cyan); filter: drop-shadow(0 0 10px var(--cyan));"></i>
+        </div>
+        <h2 style="font-family: 'Orbitron'; color: #fff; margin-bottom: 10px; letter-spacing: 5px;">USER LOGIN</h2>
+        <p style="color: var(--cyan); font-size: 0.8rem; opacity: 0.6; margin-bottom: 30px;">VERIFYING AGENT CLEARANCE...</p>
+        
+        <input type="text" id="user-name" class="cyber-input" placeholder="ENTER AGENT NAME..."><br>
+        
+        <div style="margin-top: 30px;">
+            <button class="btn-core" onclick="startApp()">AUTHORIZE ACCESS</button>
+        </div>
+    </div>
+</div>
+
+<div class="container" id="main-app">
+    <header>
+        <div id="agent-id" style="color: var(--magenta); font-family: 'Orbitron'; margin-bottom: 15px; font-size: 0.9rem; letter-spacing: 2px;">STATUS: CONNECTED</div>
+        <h1>EM WAVE DECODER</h1>
+        <div style="height: 1px; width: 60%; background: linear-gradient(90deg, transparent, var(--cyan), transparent); margin: 15px auto;"></div>
+        <p style="margin-top:10px; opacity: 0.8; font-size: 1.1rem; letter-spacing: 1px;">QUANTUM DATA ARCHIVE: LESSON 19</p>
+    </header>
+
+    <div id="quest-container"></div>
+
+    <div class="controls">
+        <button class="btn-core" onclick="validateCore()">INITIATE DECRYPTION</button>
+        <button class="btn-core btn-pdf" id="pdf-btn" onclick="exportPDF()" style="border-color: var(--magenta); color: var(--magenta);">DOWNLOAD DOSSIER</button>
+    </div>
+</div>
+
+<div id="audio-viz">
+    <div class="bar" id="bar1"></div><div class="bar" id="bar2"></div><div class="bar" id="bar3"></div>
+</div>
+
+<script>
+    const data = [
+        { q: "According to Maxwell, in a region of space where the magnetic field varies with time, a (1) ... will appear in that region.", a: "swirling electric field" },
+        { q: "An electric field varying with time also generates a (2) ... in neighboring regions.", a: "varying magnetic field" },
+        { q: "Electromagnetic waves are (3) ... because the electric field intensity vector E and the magnetic induction vector B are always perpendicular to the direction of wave propagation.", a: "transverse waves" },
+        { q: "At each point in the process of electromagnetic wave propagation, both vectors E and B always vary harmonically with space and time and always (4) ...", a: "in phase" },
+        { q: "Unlike mechanical waves, electromagnetic waves can propagate in (5) ... at the speed of light.", a: "vacuum" },
+        { q: "The speed of electromagnetic wave propagation in a vacuum is constant and equal to (6) ...", a: "speed of light" },
+        { q: "Electromagnetic waves carry (7) ...; the higher the frequency of the wave, the farther it can travel.", a: "energy" },
+        { q: "Electromagnetic waves follow the laws of straight-line propagation, reflection, (8) ..., interference and diffraction similar to mechanical waves.", a: "refraction" }
+    ];
+
+    let currentScore = 0;
+    let agentName = "";
+
+    const canvas = document.getElementById('physics-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+    function animate() {
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.strokeStyle = '#00f3ff';
+        for(let i=0; i<canvas.width; i+=10) ctx.lineTo(i, canvas.height/2 + Math.sin(i*0.01 + time)*80);
+        ctx.stroke();
+        ctx.beginPath(); ctx.strokeStyle = '#ff00ea';
+        for(let i=0; i<canvas.width; i+=10) ctx.lineTo(i, canvas.height/2 + Math.cos(i*0.01 + time)*80);
+        ctx.stroke();
+        time += 0.05; requestAnimationFrame(animate);
+    }
+    animate();
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+    function playClick() {
+        if(!audioCtx) audioCtx = new AudioContext();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square'; osc.frequency.setValueAtTime(550, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        document.querySelectorAll('.bar').forEach(b => b.style.height = Math.random()*30+'px');
+    }
+
+    function startApp() {
+        agentName = document.getElementById('user-name').value.trim();
+        if(!agentName) return Swal.fire('ACCESS DENIED', 'Please identify yourself.', 'error');
+        document.getElementById('login-overlay').style.display = 'none';
+        document.getElementById('main-app').style.display = 'block';
+        document.getElementById('agent-id').innerText = `AGENT_AUTHORIZED: ${agentName.toUpperCase()}`;
+    }
+
+    const questBox = document.getElementById('quest-container');
+    data.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = 'quest-card';
+        card.innerHTML = `
+            <div style="color: var(--cyan); font-family: 'Orbitron'; font-size: 0.8rem; margin-bottom: 10px;">NODE_CORE_0${i+1}</div>
+            <p style="font-size: 1.1rem; line-height: 1.6;">${item.q.replace('...', `<input type="text" class="cyber-input" id="input-${i}" onkeydown="playClick()" placeholder="Input data...">`)}</p>
+            <div class="ans-reveal" id="ans-${i}">CORRECT DATA: ${item.a.toUpperCase()}</div>
+        `;
+        questBox.appendChild(card);
+    });
+
+    function validateCore() {
+        currentScore = 0;
+        data.forEach((item, i) => {
+            const input = document.getElementById(`input-${i}`);
+            const reveal = document.getElementById(`ans-${i}`);
+            reveal.style.display = 'block';
+            if(input.value.trim().toLowerCase() === item.a.toLowerCase()) {
+                currentScore++;
+                input.style.borderColor = '#00ff00';
+            } else {
+                input.style.borderColor = 'var(--magenta)';
+            }
+        });
+
+        document.getElementById('pdf-btn').style.display = 'inline-block';
+        
+        Swal.fire({
+            title: 'SYSTEM ANALYSIS COMPLETE',
+            text: `Agent ${agentName}, signal match: ${currentScore}/8 nodes.`,
+            icon: currentScore === 8 ? 'success' : 'info',
+            background: '#030613', color: '#00f3ff'
+        });
+    }
+
+    function exportPDF() {
+        const rank = currentScore === 8 ? "MASTER DECODER" : "FIELD AGENT";
+        document.getElementById('pdf-name').innerText = agentName.toUpperCase();
+        document.getElementById('pdf-score').innerText = `${currentScore}/8`;
+        document.getElementById('pdf-rank').innerText = rank;
+        document.getElementById('pdf-date').innerText = new Date().toLocaleString();
+
+        const element = document.getElementById('pdf-template');
+        const opt = {
+            margin: 0.5,
+            filename: `EM_WAVE_REPORT_${agentName}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+</body>
+</html>
